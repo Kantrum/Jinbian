@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/profiles/$(request.auth.token.phone)).data.role == 'admin' || 
+         request.auth.token.phone == "15528027808");
+    }
+
+    function isOwner(phone) {
+      return isAuthenticated() && request.auth.token.phone == phone;
+    }
+
+    // ===============================================================
+    // Profiles
+    // ===============================================================
+    match /profiles/{phone} {
+      // Users can read/write their own profile
+      allow read, write: if isOwner(phone) || isAdmin();
+      // Admin can manage all profiles
+    }
+
+    // ===============================================================
+    // Requests
+    // ===============================================================
+    match /requests/{requestId} {
+      // Anyone can read approved requests
+      allow read: if resource.data.status == 'approved' || isAdmin() || (isAuthenticated() && resource.data.phone == request.auth.token.phone);
+      // Parents can create requests
+      allow create: if isAuthenticated(); 
+      // Admin can update/delete
+      allow update, delete: if isAdmin() || (isAuthenticated() && resource.data.phone == request.auth.token.phone);
+    }
+
+    // ===============================================================
+    // Tutor Profiles (Public)
+    // ===============================================================
+    match /tutorProfiles/{phone} {
+      // Anyone can read tutor profiles
+      allow read: if true;
+      // Teachers can manage their own public profile
+      allow write: if isOwner(phone) || isAdmin();
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "User Profile",
+      "description": "Stores user information for both teachers and parents.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "User's real name or child's name" },
+        "role": { "type": "string", "enum": ["teacher", "parent", "admin"], "description": "User role" },
+        "phone": { "type": "string", "description": "User's phone number (unique ID)" },
+        "verifyStatus": { "type": "string", "enum": ["未认证", "审核中", "已认证"], "description": "Teacher verification status" },
+        "university": { "type": "string", "description": "University name (for teachers)" },
+        "grade": { "type": "string", "description": "Current grade (for teachers) or child's grade (for parents)" },
+        "address": { "type": "string", "description": "Resident area or tutoring address" },
+        "subjects": { "type": "string", "description": "Subjects the teacher is good at" },
+        "bio": { "type": "string", "description": "Personal introduction" },
+        "relationship": { "type": "string", "description": "Relationship with child (for parents)" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "role", "phone"]
+    },
+    "Request": {
+      "title": "Tutoring Request",
+      "description": "A request posted by a parent for tutoring.",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string", "description": "Tutoring subject" },
+        "grade": { "type": "string", "description": "Student's grade" },
+        "address": { "type": "string", "description": "Tutoring address" },
+        "notes": { "type": "string", "description": "Specific requirements" },
+        "phone": { "type": "string", "description": "Parent's contact phone" },
+        "parentName": { "type": "string", "description": "Parent's name" },
+        "status": { "type": "string", "enum": ["pending", "approved"], "description": "Audit status" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "grade", "address", "phone", "status"]
+    }
+  },
+  "firestore": {
+    "profiles": {
+      "schema": "Profile",
+      "description": "User profiles indexed by phone number."
+    },
+    "requests": {
+      "schema": "Request",
+      "description": "Tutoring requests posted by parents."
+    },
+    "tutorProfiles": {
+      "schema": "Profile",
+      "description": "Publicly visible tutor profiles for the gallery."
+    }
+  }
+}
